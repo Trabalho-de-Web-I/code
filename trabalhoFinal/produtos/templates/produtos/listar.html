@@ -1,0 +1,61 @@
+{% extends "core/base.html" %}
+{% load core_tags %}
+{% block titulo %}Produtos{% endblock %}
+{% block cabecalho %}Produtos{% endblock %}
+{% block subtitulo %}<p class="page-subtitle">Produtos comercializados, com preço e saldo em estoque.</p>{% endblock %}
+{% block acoes %}
+{% if permissoes.CADASTRAR %}<a href="{% url 'produtos:cadastrar' %}" class="btn-custom btn-custom-primary"><i class="bi bi-plus-lg"></i> Novo produto</a>{% endif %}
+{% endblock %}
+{% block conteudo %}
+<div class="table-card-custom">
+  <form method="get" class="table-header-control">
+    <div class="table-search-box">
+      <i class="bi bi-search table-search-icon"></i>
+      <input type="search" name="q" value="{{ q }}" class="table-search-input" placeholder="Pesquisar por nome ou código" aria-label="Pesquisar">
+    </div>
+    <div class="table-filter-group">
+      <select name="categoria" class="form-select-custom" aria-label="Categoria">
+        <option value="">Todas as categorias</option>
+        {% for categoria in categorias %}
+        <option value="{{ categoria.pk }}"{% if categoria.pk == categoria_id %} selected{% endif %}>{{ categoria.nome }}{% if not categoria.status %} (inativa){% endif %}</option>
+        {% endfor %}
+      </select>
+      <select name="fornecedor" class="form-select-custom" aria-label="Fornecedor">
+        <option value="">Todos os fornecedores</option>
+        {% for fornecedor in fornecedores %}
+        <option value="{{ fornecedor.pk }}"{% if fornecedor.pk == fornecedor_id %} selected{% endif %}>{{ fornecedor.nome }}{% if not fornecedor.status %} (inativo){% endif %}</option>
+        {% endfor %}
+      </select>
+      {% include "core/_filtro_situacao.html" %}
+      <button type="submit" class="btn-table-action"><i class="bi bi-funnel"></i> Filtrar</button>
+      <a href="{% url 'produtos:listar' %}" class="btn-table-action"><i class="bi bi-x-lg"></i> Limpar</a>
+    </div>
+  </form>
+  <div class="table-responsive">
+    <table class="table-custom">
+      <thead>
+        <tr><th>Produto</th><th>Categoria</th><th>Fornecedor</th><th class="text-end">Preço</th><th class="text-end">Estoque</th><th>Situação</th><th class="text-end">Ações</th></tr>
+      </thead>
+      <tbody>
+        {% for obj in page_obj %}
+        <tr{% if obj.verificarEstoqueMinimo %} class="table-danger"{% endif %}>
+          <td><div class="table-product-name"><a href="{% url 'produtos:detalhar' obj.pk %}">{{ obj.nome }}</a></div><div class="table-user-sub">{{ obj.codigo }}</div></td>
+          <td>{{ obj.categoria.nome }}</td>
+          <td>{{ obj.fornecedor.nome }}</td>
+          <td class="text-end table-amount">{{ obj.preco_venda|moeda }}</td>
+          <td class="text-end">
+            <span class="fw-bold">{{ obj.quantidade_estoque }}</span> <small class="text-muted-green">/ mín. {{ obj.estoque_minimo }}</small>
+            {% if obj.verificarEstoqueMinimo %}<div class="mt-1">{% include "produtos/_alerta_estoque.html" with produto=obj %}</div>{% endif %}
+          </td>
+          <td>{% include "core/_status.html" %}</td>
+          <td>{% include "core/_acoes_linha.html" with ns="produtos" %}</td>
+        </tr>
+        {% empty %}
+        {% include "core/_vazio.html" with colunas=7 icone="capsule" mensagem="Nenhum produto encontrado." %}
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "core/paginacao.html" %}
+</div>
+{% endblock %}

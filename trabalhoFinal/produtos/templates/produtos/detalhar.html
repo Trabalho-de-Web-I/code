@@ -1,0 +1,45 @@
+{% extends "core/base.html" %}
+{% load core_tags %}
+{% block titulo %}Produto {{ produto.nome }}{% endblock %}
+{% block cabecalho %}{{ produto.nome }}{% endblock %}
+{% block subtitulo %}<p class="page-subtitle">Produto {{ produto.codigo }} · {% include "core/_status.html" with obj=produto %}</p>{% endblock %}
+{% block acoes %}{% include "core/_acoes_registro.html" with obj=produto ns="produtos" %}{% endblock %}
+{% block conteudo %}
+{% if produto.verificarEstoqueMinimo %}
+<div class="alert-custom alert-custom-danger" role="alert">
+  <i class="bi bi-exclamation-triangle-fill alert-custom-icon"></i>
+  <div class="alert-custom-content"><strong>Estoque baixo:</strong> {{ produto.quantidade_estoque }} unidade{{ produto.quantidade_estoque|pluralize }} em estoque, mínimo de {{ produto.estoque_minimo }}. Este produto precisa de reposição.</div>
+</div>
+{% endif %}
+<div class="row g-4">
+  <div class="col-md-4">
+    <div class="card card-stat mb-0">
+      <span class="stat-label">Preço de venda</span>
+      <div class="stat-value">{{ produto.preco_venda|moeda }}</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card card-stat mb-0">
+      <span class="stat-label">Quantidade em estoque</span>
+      <div class="stat-value{% if produto.verificarEstoqueMinimo %} text-danger{% endif %}">{{ produto.quantidade_estoque }}</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card card-stat mb-0">
+      <span class="stat-label">Estoque mínimo</span>
+      <div class="stat-value">{{ produto.estoque_minimo }}</div>
+    </div>
+  </div>
+  <div class="col-12">
+    <div class="card mb-0">
+      <div class="card-header"><h2 class="card-title">Dados do produto</h2></div>
+      <dl class="lista-detalhes row mb-0">
+        <div class="col-md-4"><dt>Código</dt><dd>{{ produto.codigo }}</dd></div>
+        <div class="col-md-4"><dt>Categoria</dt><dd><a href="{% url 'categorias:detalhar' produto.categoria.pk %}">{{ produto.categoria.nome }}</a>{% if not produto.categoria.status %} <span class="badge-table neutral">Inativa</span>{% endif %}</dd></div>
+        <div class="col-md-4"><dt>Fornecedor</dt><dd><a href="{% url 'fornecedores:detalhar' produto.fornecedor.pk %}">{{ produto.fornecedor.nome }}</a>{% if not produto.fornecedor.status %} <span class="badge-table neutral">Inativo</span>{% endif %}</dd></div>
+        <div class="col-12"><dt>Descrição</dt><dd>{{ produto.descricao|linebreaksbr|default:"—" }}</dd></div>
+      </dl>
+    </div>
+  </div>
+</div>
+{% endblock %}
