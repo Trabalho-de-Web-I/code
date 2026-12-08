@@ -1,0 +1,47 @@
+{% extends "core/base.html" %}
+{% load static %}
+{% block titulo %}Nova compra{% endblock %}
+{% block cabecalho %}Nova compra{% endblock %}
+{% block subtitulo %}<p class="page-subtitle">As quantidades compradas são somadas ao estoque ao registrar.</p>{% endblock %}
+{% block conteudo %}
+<form method="post" novalidate>
+  {% csrf_token %}
+  <div class="card">
+    <div class="card-header"><h2 class="card-title">Dados da compra</h2></div>
+    {% include "core/_erros_form.html" %}
+    <div class="row">
+      <div class="col-md-8">{% include "core/_campo.html" with campo=form.fornecedor %}</div>
+      <div class="col-md-4">{% include "core/_campo.html" with campo=form.data %}</div>
+    </div>
+  </div>
+
+  <div class="table-card-custom">
+    <div class="table-card-titulo">
+      <h2 class="card-title">Itens</h2>
+      <button type="button" class="btn-custom btn-custom-light btn-custom-sm js-adicionar"><i class="bi bi-plus-lg"></i> Adicionar item</button>
+    </div>
+    {{ formset.management_form }}
+    <div class="px-3 pt-3">
+      {% for erro in formset.non_form_errors %}
+      <div class="alert-custom alert-custom-danger" role="alert"><i class="bi bi-exclamation-octagon-fill alert-custom-icon"></i><div class="alert-custom-content">{{ erro }}</div></div>
+      {% endfor %}
+    </div>
+    <div class="table-responsive">
+      <table class="table-custom table-itens" data-formset="{{ formset.prefix }}">
+        <thead><tr><th>Produto *</th><th>Quantidade *</th><th>Valor unitário *</th><th class="text-end">Subtotal</th><th class="text-end"><span class="visually-hidden">Ações</span></th></tr></thead>
+        <tbody>
+          {% for item in formset %}{% include "compras/_linha_item.html" %}{% endfor %}
+        </tbody>
+        <tfoot>
+          <tr><th colspan="3" class="text-end">Total</th><td class="text-end table-amount" id="itens-total">—</td><td></td></tr>
+        </tfoot>
+      </table>
+    </div>
+    <template id="{{ formset.prefix }}-modelo">{% include "compras/_linha_item.html" with item=formset.empty_form %}</template>
+  </div>
+
+  {% url 'compras:listar' as url_cancelar %}
+  {% include "core/_botoes_form.html" with rotulo_salvar="Registrar compra" %}
+</form>
+{% endblock %}
+{% block scripts %}<script src="{% static 'compras/js/itens.js' %}"></script>{% endblock %}

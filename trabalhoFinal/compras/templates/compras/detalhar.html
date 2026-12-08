@@ -1,0 +1,14 @@
+{% extends "core/base.html" %}
+{% load core_tags %}
+{% block titulo %}{{ compra }}{% endblock %}
+{% block cabecalho %}{{ compra }}{% endblock %}
+{% block subtitulo %}<p class="page-subtitle">Compra de {{ compra.data|date:"d/m/Y" }} · {% include "compras/_situacao.html" with obj=compra %}</p>{% endblock %}
+{% block acoes %}
+<a href="{% url 'compras:listar' %}" class="btn-custom btn-custom-light"><i class="bi bi-arrow-left"></i> Voltar</a>
+{% if permissoes.INATIVAR and compra.status %}
+<a href="{% url 'compras:cancelar' compra.pk %}" class="btn-custom btn-custom-outline-danger"><i class="bi bi-x-circle"></i> Cancelar compra</a>
+{% endif %}
+{% endblock %}
+{% block conteudo %}
+{% include "compras/_detalhe_movimentacao.html" with mov=compra rotulo_pessoa="Fornecedor" pessoa=compra.fornecedor url_pessoa="fornecedores:detalhar" documento_pessoa=compra.fornecedor.cnpj_cpf %}
+{% endblock %}
