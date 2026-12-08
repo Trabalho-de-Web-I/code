@@ -1,6 +1,6 @@
 from django.urls import path
 
-from ...usuarios import views_gestao as views
+from . import views_gestao as views
 
 # Gestão de usuários (somente Admin). As rotas de login/logout continuam em usuarios/urls.py.
 app_name = "usuarios"
