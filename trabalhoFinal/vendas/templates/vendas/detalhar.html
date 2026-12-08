@@ -1,0 +1,14 @@
+{% extends "core/base.html" %}
+{% load core_tags %}
+{% block titulo %}{{ venda }}{% endblock %}
+{% block cabecalho %}{{ venda }}{% endblock %}
+{% block subtitulo %}<p class="page-subtitle">Venda de {{ venda.data|date:"d/m/Y" }} · {% include "compras/_situacao.html" with obj=venda %}</p>{% endblock %}
+{% block acoes %}
+<a href="{% url 'vendas:listar' %}" class="btn-custom btn-custom-light"><i class="bi bi-arrow-left"></i> Voltar</a>
+{% if permissoes.INATIVAR and venda.status %}
+<a href="{% url 'vendas:cancelar' venda.pk %}" class="btn-custom btn-custom-outline-danger"><i class="bi bi-x-circle"></i> Cancelar venda</a>
+{% endif %}
+{% endblock %}
+{% block conteudo %}
+{% include "compras/_detalhe_movimentacao.html" with mov=venda rotulo_pessoa="Cliente" pessoa=venda.cliente url_pessoa="clientes:detalhar" documento_pessoa=venda.cliente.cpf %}
+{% endblock %}
