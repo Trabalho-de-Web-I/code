@@ -1,0 +1,58 @@
+{% extends "core/base.html" %}
+{% block titulo %}Estoque{% endblock %}
+{% block cabecalho %}Consulta de estoque{% endblock %}
+{% block subtitulo %}<p class="page-subtitle">Saldo dos produtos ativos. O estoque é alterado somente por compras e vendas.</p>{% endblock %}
+{% block conteudo %}
+{% if total_baixo %}
+<div class="alert-custom alert-custom-danger" role="alert">
+  <i class="bi bi-exclamation-triangle-fill alert-custom-icon"></i>
+  <div class="alert-custom-content">
+    <strong>{{ total_baixo }} produto{{ total_baixo|pluralize }}</strong> com estoque igual ou inferior ao mínimo, precisando de reposição.
+    {% if not somente_baixo %}<a href="?baixo=1" class="fw-bold">Ver somente estes</a>{% endif %}
+  </div>
+</div>
+{% endif %}
+<div class="table-card-custom">
+  <form method="get" class="table-header-control">
+    <div class="table-search-box">
+      <i class="bi bi-search table-search-icon"></i>
+      <input type="search" name="q" value="{{ q }}" class="table-search-input" placeholder="Pesquisar por nome ou código" aria-label="Pesquisar">
+    </div>
+    <div class="table-filter-group">
+      <div class="form-check-custom">
+        <input class="form-check-input-custom" type="checkbox" name="baixo" value="1" id="baixo"{% if somente_baixo %} checked{% endif %}>
+        <label class="form-check-label-custom" for="baixo">Somente estoque baixo</label>
+      </div>
+      <button type="submit" class="btn-table-action"><i class="bi bi-funnel"></i> Filtrar</button>
+      <a href="{% url 'estoque:listar' %}" class="btn-table-action"><i class="bi bi-x-lg"></i> Limpar</a>
+    </div>
+  </form>
+  <div class="table-responsive">
+    <table class="table-custom">
+      <thead>
+        <tr><th>Produto</th><th>Categoria</th><th class="text-end">Quantidade atual</th><th class="text-end">Quantidade mínima</th><th>Situação do estoque</th></tr>
+      </thead>
+      <tbody>
+        {% for produto in page_obj %}
+        <tr{% if produto.verificarEstoqueMinimo %} class="table-danger"{% endif %}>
+          <td><div class="table-product-name"><a href="{% url 'produtos:detalhar' produto.pk %}">{{ produto.nome }}</a></div><div class="table-user-sub">{{ produto.codigo }}</div></td>
+          <td>{{ produto.categoria.nome }}</td>
+          <td class="text-end table-amount">{{ produto.quantidade_estoque }}</td>
+          <td class="text-end">{{ produto.estoque_minimo }}</td>
+          <td>
+            {% if produto.verificarEstoqueMinimo %}
+            {% include "produtos/_alerta_estoque.html" %}
+            {% else %}
+            <span class="badge-table success">Adequado</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        {% include "core/_vazio.html" with colunas=5 icone="box-seam" mensagem="Nenhum produto encontrado." %}
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "core/paginacao.html" %}
+</div>
+{% endblock %}
