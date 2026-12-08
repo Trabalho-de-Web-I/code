@@ -1,0 +1,45 @@
+services:
+  db:
+    image: postgres:17
+    environment: &postgres_environment
+      POSTGRES_DB: ${POSTGRES_DB:?defina POSTGRES_DB no .env}
+      POSTGRES_USER: ${POSTGRES_USER:?defina POSTGRES_USER no .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          'pg_isready -h 127.0.0.1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"',
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  web:
+    build: .
+    # Ao subir: aplica as migrações, povoa o banco se ele estiver vazio (primeira
+    # inicialização ou volume recriado) e inicia o servidor. Com dados, o povoamento é pulado.
+    command: >-
+      sh -c 'uv run --no-sync python manage.py migrate &&
+      uv run --no-sync python manage.py povoar --se-vazio
+      --usuarios 50 --produtos 75 --fornecedores 20 --clientes 150 &&
+      exec uv run --no-sync python manage.py runserver 0.0.0.0:8000'
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ./trabalhoFinal:/app
+    environment:
+      <<: *postgres_environment
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?defina DJANGO_SECRET_KEY no .env}
+      POSTGRES_HOST: db
+      POSTGRES_PORT: "5432"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  postgres_data:

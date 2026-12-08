@@ -1,0 +1,105 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Entrar | Farmácia SGE</title>
+    
+    <!-- SEO Optimization -->
+    <meta name="description" content="Acesso ao sistema da Farmácia SGE">
+    <meta name="author" content="Farmácia SGE">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="{% static 'assets/images/favicon.ico' %}">
+    <link rel="apple-touch-icon" href="{% static 'assets/images/apple-touch-icon.png' %}">
+    
+    <!-- Local Third-Party Libraries (100% Offline Compatible) -->
+    <link rel="stylesheet" href="{% static 'assets/libs/bootstrap/css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'assets/libs/bootstrap-icons/bootstrap-icons.css' %}">
+    
+    <!-- Main Design System & Custom Stylesheet -->
+    <link rel="stylesheet" href="{% static 'assets/css/main.css' %}">
+    <link rel="stylesheet" href="{% static 'assets/css/sgfarm.css' %}">
+</head>
+<body>
+
+    <!-- ==========================================
+         START: Authentication Container & Login Card
+         ========================================== -->
+    <div class="login-wrapper">
+        <!-- Glowing background shapes for modern visual appearance -->
+        <div class="login-bg-shape login-bg-shape-1"></div>
+        <div class="login-bg-shape login-bg-shape-2"></div>
+        
+        <!-- Main centered login card -->
+        <div class="login-card">
+            
+            <!-- Brand Identity -->
+            <a href="{% url 'usuarios_login' %}" class="login-brand text-decoration-none">
+                <img src="{% static 'assets/images/logo-farmacia-sge.png' %}" alt="Farmácia SGE" class="login-brand-logo" width="240" height="96" />
+            </a>
+            
+            <p class="login-subtitle">Entre para acessar o sistema.</p>
+
+            {% if erro_login %}
+            <div class="alert-custom alert-custom-danger" role="alert">
+                <i class="bi bi-exclamation-octagon-fill alert-custom-icon"></i>
+                <div class="alert-custom-content">{{ erro_login }}</div>
+            </div>
+            {% endif %}
+            
+            <!-- Login Form -->
+            <form action="{% url 'usuarios_login' %}" method="POST" id="loginForm" class="needs-validation" novalidate>
+                {% csrf_token %}
+                {% if next_url %}
+                <input type="hidden" name="next" value="{{ next_url }}">
+                {% endif %}
+                
+                <!-- Email Input Group -->
+                <div class="login-form-group">
+                    <label for="email" class="login-form-label">Email</label>
+                    <div class="login-input-group">
+                        <i class="bi bi-envelope input-icon"></i>
+                        <input type="email" id="email" name="email" class="login-input" value="{{ email_informado|default:'' }}" placeholder="nome@empresa.com" required>
+                    </div>
+                </div>
+                
+                <!-- Password Input Group -->
+                <div class="login-form-group">
+                    <label for="password" class="login-form-label">Senha</label>
+                    <div class="login-input-group">
+                        <i class="bi bi-shield-lock input-icon"></i>
+                        <input type="password" id="password" name="senha" class="login-input login-input-password" placeholder="••••••••" required>
+                        <button type="button" class="password-toggle-btn" id="toggle-password" aria-label="Mostrar senha">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Options (Remember me & Forgot Password) -->
+                <div class="login-options">
+                    <span class="forgot-password-link">Use seu email e senha cadastrados.</span>
+                </div>
+                
+                <!-- Submit Button -->
+                <button type="submit" class="btn-login" id="btn-submit">
+                    <span>Entrar</span>
+                    <i class="bi bi-arrow-right"></i>
+                </button>
+                
+            </form>
+            <p class="login-footer-text">Acesso permitido apenas para usuários ativos.</p>
+            
+        </div>
+    </div>
+    <!-- END: Authentication Container -->
+
+    <!-- Local Bootstrap bundle -->
+    <script src="{% static 'assets/libs/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
+    
+    <!-- Custom Authentication interactions script -->
+    <script src="{% static 'assets/js/auth.js' %}"></script>
+</body>
+</html>

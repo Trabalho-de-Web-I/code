@@ -1,0 +1,172 @@
+{% extends "core/base.html" %}
+{% load static core_tags %}
+{% block titulo %}Dashboard{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{% static 'assets/libs/apexcharts/apexcharts.css' %}" />{% endblock %}
+{% block cabecalho %}Dashboard{% endblock %}
+{% block subtitulo %}<p class="page-subtitle">Olá, {{ request.usuario.nome }}. Resumo da farmácia em {{ hoje|date:"d/m/Y" }}.</p>{% endblock %}
+{% block acoes %}
+{% if permissoes.CADASTRAR %}<a href="{% url 'vendas:registrar' %}" class="btn-custom btn-custom-primary"><i class="bi bi-receipt"></i> Nova venda</a>{% endif %}
+{% if permissoes.REGISTRAR_COMPRA %}<a href="{% url 'compras:registrar' %}" class="btn-custom btn-custom-light"><i class="bi bi-cart-plus"></i> Nova compra</a>{% endif %}
+{% endblock %}
+{% block conteudo %}
+{% if pode_consultar %}
+<div class="row g-4 mb-4">
+  <div class="col-xl-3 col-md-6">
+    <div class="card alert-green-card mb-0">
+      <div class="position-relative z-index-2">
+        <span class="alert-green-badge{% if not total_baixo %} ok{% endif %}">{% if total_baixo %}Reposição{% else %}Estoque em dia{% endif %}</span>
+        <div class="alert-green-text">
+          {% if total_baixo %}
+          <span class="destaque">{{ total_baixo }}</span> produto{{ total_baixo|pluralize }} com estoque igual ou abaixo do mínimo
+          {% else %}
+          Todos os produtos ativos estão acima do estoque mínimo
+          {% endif %}
+        </div>
+      </div>
+      <a href="{% url 'estoque:listar' %}{% if total_baixo %}?baixo=1{% endif %}" class="alert-green-link z-index-2">
+        <span>{% if total_baixo %}Ver produtos a repor{% else %}Consultar estoque{% endif %}</span><i class="bi bi-arrow-right"></i>
+      </a>
+      <svg class="alert-green-bg-shape" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <g transform="translate(50,50)">
+          <rect x="-6" y="-45" width="12" height="90" rx="6" ry="6" fill="#B4F105" />
+          <rect x="-6" y="-45" width="12" height="90" rx="6" ry="6" fill="#B4F105" transform="rotate(60)" />
+          <rect x="-6" y="-45" width="12" height="90" rx="6" ry="6" fill="#B4F105" transform="rotate(120)" />
+        </g>
+      </svg>
+    </div>
+  </div>
+  <div class="col-xl-3 col-md-6">
+    <div class="card card-stat mb-0">
+      <span class="stat-label"><i class="bi bi-receipt"></i> Vendas hoje</span>
+      <div class="stat-value">{{ vendas_hoje_total|moeda }}</div>
+      <span class="text-muted-green small">{{ vendas_hoje }} venda{{ vendas_hoje|pluralize }} confirmada{{ vendas_hoje|pluralize }}</span>
+    </div>
+  </div>
+  <div class="col-xl-3 col-md-6">
+    <div class="card card-stat mb-0">
+      <span class="stat-label"><i class="bi bi-calendar3"></i> Vendas no mês</span>
+      <div class="stat-value">{{ vendas_mes_total|moeda }}</div>
+      <span class="text-muted-green small">{{ vendas_mes }} venda{{ vendas_mes|pluralize }} · mês anterior: {{ vendas_mes_anterior_total|moeda }}</span>
+    </div>
+  </div>
+  <div class="col-xl-3 col-md-6">
+    {% if caixa %}
+    <a href="{% url 'caixa:listar' %}" class="card card-stat mb-0 d-block">
+      <span class="stat-label"><i class="bi bi-wallet2"></i> Saldo do caixa</span>
+      <div class="stat-value {% if caixa.saldo < 0 %}text-danger{% else %}text-success{% endif %}">{{ caixa.saldo|moeda }}</div>
+      <span class="text-muted-green small">Lucro bruto estimado: {{ caixa.lucro_bruto|moeda }}</span>
+    </a>
+    {% else %}
+    <a href="{% url 'produtos:listar' %}" class="card card-stat mb-0 d-block">
+      <span class="stat-label"><i class="bi bi-capsule"></i> Produtos ativos</span>
+      <div class="stat-value">{{ produtos_ativos }}</div>
+      <span class="text-muted-green small">Disponíveis para compra e venda</span>
+    </a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-xl-8">
+    <div class="card mb-0 h-100">
+      <div class="card-header mb-2">
+        <h2 class="card-title">{% if pode_comprar %}Vendas e compras confirmadas{% else %}Vendas confirmadas{% endif %}</h2>
+        <div class="d-flex gap-3 align-items-center">
+          <div class="chart-legend-item"><span class="legend-dot bg-forest-medium"></span><span class="chart-legend-label">Vendas</span></div>
+          {% if pode_comprar %}<div class="chart-legend-item"><span class="legend-dot bg-lime-accent"></span><span class="chart-legend-label">Compras</span></div>{% endif %}
+        </div>
+      </div>
+      <p class="text-muted-green small mb-2">Valores dos últimos {{ grafico.rotulos|length }} meses.</p>
+      {% if grafico.vazio %}
+      <div class="estado-vazio"><i class="bi bi-bar-chart empty-state-icon"></i><p>{% if pode_comprar %}Nenhuma compra ou venda confirmada no período.{% else %}Nenhuma venda confirmada no período.{% endif %}</p></div>
+      {% else %}
+      <div id="grafico-movimentacoes" role="img" aria-label="{% if pode_comprar %}Gráfico de vendas e compras por mês{% else %}Gráfico de vendas por mês{% endif %}"></div>
+      {{ grafico|json_script:"grafico-dados" }}
+      {% endif %}
+    </div>
+  </div>
+  <div class="col-xl-4">
+    <div class="card mb-0 h-100">
+      <div class="card-header">
+        <h2 class="card-title">Mais vendidos</h2>
+        <span class="text-muted-green small">últimos 30 dias</span>
+      </div>
+      {% for linha in mais_vendidos %}
+      <div class="progress-container">
+        <div class="progress-label-row">
+          <a href="{% url 'produtos:detalhar' linha.produto_id %}" class="progress-label">{{ linha.produto__nome }}</a>
+          <span class="progress-value">{{ linha.quantidade }} un.</span>
+        </div>
+        <div class="progress" role="progressbar" aria-label="Quantidade vendida de {{ linha.produto__nome }}" aria-valuenow="{{ linha.quantidade }}" aria-valuemin="0">
+          <div class="progress-bar bg-lime-accent" style="width: {{ linha.percentual }}%"></div>
+        </div>
+      </div>
+      {% empty %}
+      <div class="estado-vazio"><i class="bi bi-trophy empty-state-icon"></i><p>Nenhuma venda confirmada nos últimos 30 dias.</p></div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-xl-7">
+    <div class="card mb-0 h-100">
+      <div class="card-header">
+        <h2 class="card-title">Últimas movimentações</h2>
+        <div class="d-flex gap-3">
+          <a href="{% url 'vendas:listar' %}" class="small fw-bold">Vendas</a>
+          {% if pode_comprar %}<a href="{% url 'compras:listar' %}" class="small fw-bold">Compras</a>{% endif %}
+        </div>
+      </div>
+      <div class="transaction-list">
+        {% for mov in ultimas %}
+        <a href="{% if mov.tipo == 'venda' %}{% url 'vendas:detalhar' mov.obj.pk %}{% else %}{% url 'compras:detalhar' mov.obj.pk %}{% endif %}" class="transaction-item text-decoration-none">
+          <div class="transaction-icon bg-forest-light text-lime">
+            <i class="bi {% if mov.tipo == 'venda' %}bi-receipt{% else %}bi-cart-plus{% endif %}"></i>
+          </div>
+          <div class="transaction-info">
+            <div class="transaction-name">{{ mov.obj }} · {{ mov.pessoa }}{% if not mov.obj.status %} <span class="badge-table failed">Cancelada</span>{% endif %}</div>
+            <div class="transaction-date">{{ mov.obj.data|date:"d/m/Y" }}</div>
+          </div>
+          <div class="transaction-amount {% if not mov.obj.status %}text-muted-green text-decoration-line-through{% elif mov.tipo == 'venda' %}text-success{% else %}text-main{% endif %}">{% if mov.tipo == 'venda' %}+{% else %}−{% endif %} {{ mov.total|moeda }}</div>
+        </a>
+        {% empty %}
+        <div class="estado-vazio"><i class="bi bi-arrow-left-right empty-state-icon"></i><p>{% if pode_comprar %}Nenhuma compra ou venda registrada.{% else %}Nenhuma venda registrada.{% endif %}</p></div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  <div class="col-xl-5">
+    <div class="card mb-0 h-100">
+      <div class="card-header">
+        <h2 class="card-title">Produtos a repor</h2>
+        {% if total_baixo %}<a href="{% url 'estoque:listar' %}?baixo=1" class="small fw-bold">Ver todos ({{ total_baixo }})</a>{% endif %}
+      </div>
+      {% for produto in estoque_baixo %}
+      <div class="progress-container">
+        <div class="progress-label-row">
+          <a href="{% url 'produtos:detalhar' produto.pk %}" class="progress-label">{{ produto.nome }}</a>
+          <span class="progress-value">{{ produto.quantidade_estoque }} / mín. {{ produto.estoque_minimo }}</span>
+        </div>
+        <div class="progress" role="progressbar" aria-label="Saldo de {{ produto.nome }} em relação ao mínimo" aria-valuenow="{{ produto.quantidade_estoque }}" aria-valuemin="0" aria-valuemax="{{ produto.estoque_minimo }}">
+          <div class="progress-bar bg-brand-orange" style="width: {{ produto.percentual }}%"></div>
+        </div>
+      </div>
+      {% empty %}
+      <div class="estado-vazio"><i class="bi bi-check2-circle empty-state-icon"></i><p>Nenhum produto ativo abaixo do estoque mínimo.</p></div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="card">
+  <div class="estado-vazio"><i class="bi bi-shield-lock empty-state-icon"></i><p>Seu perfil não tem acesso aos indicadores da farmácia.</p></div>
+</div>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+{% if grafico and not grafico.vazio %}
+<script src="{% static 'assets/libs/apexcharts/apexcharts.min.js' %}"></script>
+<script src="{% static 'core/js/painel.js' %}"></script>
+{% endif %}
+{% endblock %}
