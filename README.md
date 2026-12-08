@@ -2,8 +2,6 @@
 
 Sistema de gestão de farmácia desenvolvido em Django como trabalho final da disciplina de Linguagem de Programação para Web I (LPW I). O SGFarm controla usuários e permissões, o cadastro de produtos, categorias, fornecedores e clientes, as compras e vendas, e o estoque, com alerta de produtos abaixo do estoque mínimo.
 
-O diagrama de classes está em [docs/diagrama-classes.png](docs/diagrama-classes.png).
-
 ## Integrantes
 
 | Integrante | Responsabilidade |
