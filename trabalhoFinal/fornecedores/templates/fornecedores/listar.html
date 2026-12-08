@@ -1,0 +1,34 @@
+{% extends "core/base.html" %}
+{% load core_tags %}
+{% block titulo %}Fornecedores{% endblock %}
+{% block cabecalho %}Fornecedores{% endblock %}
+{% block subtitulo %}<p class="page-subtitle">Empresas e pessoas que fornecem produtos à farmácia.</p>{% endblock %}
+{% block acoes %}
+{% if permissoes.CADASTRAR %}<a href="{% url 'fornecedores:cadastrar' %}" class="btn-custom btn-custom-primary"><i class="bi bi-plus-lg"></i> Novo fornecedor</a>{% endif %}
+{% endblock %}
+{% block conteudo %}
+<div class="table-card-custom">
+  {% url 'fornecedores:listar' as url_limpar %}
+  {% include "core/_filtro_busca.html" with placeholder="Pesquisar por nome ou CNPJ/CPF" %}
+  <div class="table-responsive">
+    <table class="table-custom">
+      <thead><tr><th>Nome</th><th>CNPJ/CPF</th><th>Telefone</th><th>E-mail</th><th>Situação</th><th class="text-end">Ações</th></tr></thead>
+      <tbody>
+        {% for obj in page_obj %}
+        <tr>
+          <td class="table-product-name"><a href="{% url 'fornecedores:detalhar' obj.pk %}">{{ obj.nome }}</a></td>
+          <td>{{ obj.cnpj_cpf|documento }}</td>
+          <td>{{ obj.telefone }}</td>
+          <td>{{ obj.email|default:"—" }}</td>
+          <td>{% include "core/_status.html" %}</td>
+          <td>{% include "core/_acoes_linha.html" with ns="fornecedores" %}</td>
+        </tr>
+        {% empty %}
+        {% include "core/_vazio.html" with colunas=6 icone="truck" mensagem="Nenhum fornecedor encontrado." %}
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "core/paginacao.html" %}
+</div>
+{% endblock %}
