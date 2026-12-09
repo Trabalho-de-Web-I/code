@@ -10,6 +10,10 @@ Sistema de gestão de farmácia desenvolvido em Django como trabalho final da di
 | Daniel Oliveira | Clientes, compras e vendas |
 | Lívia Alkimim dos Santos | Usuários e permissões |
 
+## Link do vídeo
+
+https://www.youtube.com/watch?v=9qc03uPJVEg
+
 ## Módulos
 
 | Módulo | Endereço | Observação |
